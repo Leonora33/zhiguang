@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>职光 - 记录求职路上的每一道光</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Noto+Sans+SC:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/tesseract.js@v5.0.0/dist/tesseract.min.js"></script>
+</head>
+<body>
+    <div class="container">
+        <!-- 焦虑抚慰模块 -->
+        <header class="header">
+            <h1><i class="fas fa-sun"></i> 职光</h1>
+            <p class="subtitle">记录求职路上的每一道光</p>
+            
+            <div class="quote-section">
+                <div class="quote-card" id="quoteCard">
+                    <i class="fas fa-quote-left"></i>
+                    <p id="quoteText">每一次面试都是一次成长的机会，相信自己，你比想象中更强大！</p>
+                    <i class="fas fa-quote-right"></i>
+                </div>
+                <button class="refresh-btn" id="refreshQuote">
+                    <i class="fas fa-redo"></i> 换一句鼓励的话
+                </button>
+            </div>
+        </header>
+
+        <!-- 主内容区 -->
+        <main class="main-content">
+            <!-- 左侧：输入模块 -->
+            <section class="input-section">
+                <div class="section-header">
+                    <h2><i class="fas fa-pen-alt"></i> 记录灵感</h2>
+                    <p>看到有价值的信息？立即记录下来！</p>
+                </div>
+
+                <!-- 多模态输入区域 -->
+                <div class="input-card">
+                    <!-- 文本输入 -->
+                    <div class="form-group">
+                        <label for="contentInput"><i class="fas fa-edit"></i> 内容记录</label>
+                        <textarea 
+                            id="contentInput" 
+                            placeholder="粘贴文本、输入笔记，或等待语音/图片识别结果..."
+                            rows="6"
+                        ></textarea>
+                        <div class="char-count">
+                            <span id="charCount">0</span> / 1000 字符
+                        </div>
+                    </div>
+
+                    <!-- 语音输入 -->
+                    <div class="form-group">
+                        <label><i class="fas fa-microphone"></i> 语音输入</label>
+                        <div class="voice-controls">
+                            <button class="voice-btn" id="recordToggle">
+                                <i class="fas fa-microphone"></i> 开始录音
+                            </button>
+                            <div class="voice-status" id="voiceStatus">点击按钮开始录音</div>
+                        </div>
+                    </div>
+
+                    <!-- 图片上传 -->
+                    <div class="form-group">
+                        <label><i class="fas fa-image"></i> 图片粘贴/上传</label>
+                        <div class="image-upload-area" id="imageDropArea">
+                            <i class="fas fa-cloud-upload-alt"></i>
+                            <p>将截图拖拽到这里，或按 <kbd>Ctrl+V</kbd> 粘贴</p>
+                            <p class="image-hint">支持 PNG, JPG 格式</p>
+                            <input type="file" id="imageUpload" accept="image/*" hidden>
+                            <button class="upload-btn" onclick="document.getElementById('imageUpload').click()">
+                                选择图片
+                            </button>
+                        </div>
+                        <div class="image-preview" id="imagePreview">
+                            <!-- 图片预览会动态显示在这里 -->
+                        </div>
+                    </div>
+
+                    <!-- OCR处理选项 -->
+                    <div class="form-group ocr-option" id="ocrSection" style="display: none;">
+                        <label><i class="fas fa-text-height"></i> OCR文字提取</label>
+                        <div class="ocr-controls">
+                            <button class="ocr-btn" id="extractText">
+                                <i class="fas fa-magic"></i> 提取图片文字
+                            </button>
+                            <button class="ocr-btn secondary" id="clearOCR">
+                                <i class="fas fa-trash"></i> 清除OCR结果
+                            </button>
+                            <div class="ocr-status" id="ocrStatus">点击提取图片中的文字</div>
+                        </div>
+                    </div>
+
+                    <!-- 标签选择 -->
+                    <div class="form-group">
+                        <label><i class="fas fa-tags"></i> 选择标签</label>
+                        <div class="tags-container" id="tagsContainer">
+                            <!-- 标签会动态生成 -->
+                        </div>
+                        
+                        <!-- 自定义标签输入 -->
+                        <div class="custom-tag-input">
+                            <input 
+                                type="text" 
+                                id="customTagInput" 
+                                placeholder="输入自定义标签，按Enter添加"
+                                maxlength="20"
+                            >
+                            <button class="add-tag-btn" id="addCustomTag">
+                                <i class="fas fa-plus"></i> 添加
+                            </button>
+                        </div>
+                        
+                        <div class="selected-tags" id="selectedTags">
+                            <!-- 已选标签会显示在这里 -->
+                        </div>
+                    </div>
+
+                    <!-- 提交按钮 -->
+                    <div class="form-actions">
+                        <button class="submit-btn" id="saveNote">
+                            <i class="fas fa-save"></i> 保存记录
+                        </button>
+                        <button class="clear-btn" id="clearForm">
+                            <i class="fas fa-broom"></i> 清空表单
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 右侧：展示模块 -->
+            <section class="display-section">
+                <div class="section-header">
+                    <h2><i class="fas fa-clipboard-list"></i> 我的记录</h2>
+                    <div class="records-info">
+                        <span id="totalRecords">0</span> 条记录
+                    </div>
+                </div>
+
+                <!-- 标签筛选器 -->
+                <div class="filter-section">
+                    <div class="filter-tags" id="filterTags">
+                        <!-- 筛选标签会动态生成 -->
+                    </div>
+                    <button class="clear-filter" id="clearFilter">
+                        <i class="fas fa-times"></i> 清除筛选
+                    </button>
+                </div>
+
+                <!-- 记录列表 -->
+                <div class="records-list" id="recordsList">
+                    <!-- 记录卡片会动态显示在这里 -->
+                    <div class="empty-state">
+                        <i class="fas fa-clipboard"></i>
+                        <h3>还没有任何记录</h3>
+                        <p>开始记录你的第一个求职灵感吧！</p>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- 底部信息 -->
+        <footer class="footer">
+            <p>职光 &copy; 2025 - 记录求职路上的每一道光</p>
+            <div class="footer-links">
+                <button class="footer-btn" id="exportData">
+                    <i class="fas fa-download"></i> 导出数据
+                </button>
+                <button class="footer-btn" id="importData">
+                    <i class="fas fa-upload"></i> 导入数据
+                </button>
+                <button class="footer-btn" id="clearAllData">
+                    <i class="fas fa-trash-alt"></i> 清空所有数据
+                </button>
+            </div>
+        </footer>
+    </div>
+
+    <!-- 模态框 -->
+    <div class="modal" id="confirmModal">
+        <div class="modal-content">
+            <h3 id="modalTitle">确认操作</h3>
+            <p id="modalMessage">您确定要执行此操作吗？</p>
+            <div class="modal-actions">
+                <button class="modal-btn confirm" id="modalConfirm">确定</button>
+                <button class="modal-btn cancel" id="modalCancel">取消</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 加载动画 -->
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="loading-spinner">
+            <i class="fas fa-circle-notch fa-spin"></i>
+            <p id="loadingText">处理中...</p>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
